@@ -46,4 +46,3 @@ public class TrainingEntity {
         return Objects.hash(id);
     }
 }
-

@@ -38,4 +38,3 @@ public class TraineeEntity {
         return Objects.hash(id);
     }
 }
-

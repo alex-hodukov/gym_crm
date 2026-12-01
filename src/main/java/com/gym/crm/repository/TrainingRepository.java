@@ -1,0 +1,36 @@
+package com.gym.crm.repository;
+
+import com.gym.crm.entity.TrainingEntity;
+import com.gym.crm.exception.EntityNotStoredException;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Repository;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicLong;
+
+@Repository
+public class TrainingRepository {
+    private final Map<Long, TrainingEntity> storage;
+    private final AtomicLong idSequence = new AtomicLong();
+
+    public TrainingRepository(@Qualifier("trainingStorage") Map<Long, TrainingEntity> trainingStorage) {
+        this.storage = trainingStorage;
+    }
+
+    public TrainingEntity save(TrainingEntity training) {
+        if (training.getId() == 0) {
+            training.setId(idSequence.incrementAndGet());
+        }
+
+        storage.put(training.getId(), training);
+        return training;
+    }
+
+    public Optional<TrainingEntity> findById(long id) {
+        return Optional.ofNullable(storage.get(id));
+    }
+
+}
