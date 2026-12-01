@@ -5,8 +5,6 @@ import com.gym.crm.exception.EntityNotStoredException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
@@ -23,6 +21,8 @@ public class TrainingRepository {
     public TrainingEntity save(TrainingEntity training) {
         if (training.getId() == 0) {
             training.setId(idSequence.incrementAndGet());
+        } else if (!storage.containsKey(training.getId())) {
+            throw new EntityNotStoredException("Training", training.getId());
         }
 
         storage.put(training.getId(), training);
@@ -40,4 +40,7 @@ public class TrainingRepository {
         idSequence.accumulateAndGet(training.getId(), Math::max);
     }
 
+    public void deleteByTraineeId(long traineeId) {
+        storage.entrySet().removeIf(entry -> entry.getValue().getTraineeId() == traineeId);
+    }
 }
