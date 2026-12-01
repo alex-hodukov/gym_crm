@@ -1,0 +1,43 @@
+{
+  "trainees": [
+    {
+      "id": 1,
+      "user": {
+        "id": 1,
+        "firstName": "John",
+        "lastName": "Smith",
+        "username": "John.Smith",
+        "password": "initial123",
+        "active": true
+      },
+      "dateOfBirth": "1995-03-12",
+      "address": "Main Street 10"
+    }
+  ],
+  "trainers": [
+    {
+      "id": 1,
+      "user": {
+        "id": 2,
+        "firstName": "Jane",
+        "lastName": "Doe",
+        "username": "Jane.Doe",
+        "password": "initial456",
+        "active": true
+      },
+      "specialization": "FITNESS"
+    }
+  ],
+  "trainings": [
+    {
+      "id": 1,
+      "traineeId": 1,
+      "trainerId": 1,
+      "name": "Morning Fitness",
+      "trainingType": "FITNESS",
+      "trainingDate": "2026-12-01",
+      "durationMinutes": 60
+    }
+  ]
+}
+

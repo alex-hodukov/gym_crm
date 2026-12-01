@@ -41,4 +41,11 @@ public class TrainerRepository {
                 .findFirst();
     }
 
+    public void restore(TrainerEntity trainer) {
+        if (trainer.getId() <= 0 || storage.putIfAbsent(trainer.getId(), trainer) != null) {
+            throw new EntityNotStoredException("Trainer", trainer.getId());
+        }
+        idSequence.accumulateAndGet(trainer.getId(), Math::max);
+    }
+
 }

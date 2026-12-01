@@ -5,8 +5,6 @@ import com.gym.crm.exception.EntityNotStoredException;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicLong;
@@ -43,6 +41,13 @@ public class TraineeRepository {
 
     public void deleteById(long id) {
         storage.remove(id);
+    }
+
+    public void restore(TraineeEntity trainee) {
+        if (trainee.getId() <= 0 || storage.putIfAbsent(trainee.getId(), trainee) != null) {
+            throw new EntityNotStoredException("Trainee", trainee.getId());
+        }
+        idSequence.accumulateAndGet(trainee.getId(), Math::max);
     }
 
 }

@@ -33,4 +33,11 @@ public class TrainingRepository {
         return Optional.ofNullable(storage.get(id));
     }
 
+    public void restore(TrainingEntity training) {
+        if (training.getId() <= 0 || storage.putIfAbsent(training.getId(), training) != null) {
+            throw new EntityNotStoredException("Training", training.getId());
+        }
+        idSequence.accumulateAndGet(training.getId(), Math::max);
+    }
+
 }
