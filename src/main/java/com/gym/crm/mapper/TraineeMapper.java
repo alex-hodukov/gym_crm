@@ -16,11 +16,6 @@ public class TraineeMapper {
     public void updateEntity(TraineeUpdateRequest request, TraineeEntity trainee) {
         trainee.setDateOfBirth(request.dateOfBirth());
         trainee.setAddress(request.address());
-
-        UserEntity user = trainee.getUser();
-        user.setFirstName(request.firstName());
-        user.setLastName(request.lastName());
-        user.setActive(request.active());
     }
 
     public Trainee toResponse(TraineeEntity trainee) {

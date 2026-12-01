@@ -15,11 +15,6 @@ public class TrainerMapper {
 
     public void updateEntity(TrainerUpdateRequest request, TrainerEntity trainer) {
         trainer.setSpecialization(request.specialization());
-
-        UserEntity user = trainer.getUser();
-        user.setFirstName(request.firstName());
-        user.setLastName(request.lastName());
-        user.setActive(request.active());
     }
 
     public Trainer toResponse(TrainerEntity trainer) {
