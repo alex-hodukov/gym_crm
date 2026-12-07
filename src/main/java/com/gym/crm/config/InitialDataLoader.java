@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 import java.io.IOException;
 import java.util.HashSet;
@@ -22,7 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Component
-public class InitialDataLoader implements InitializingBean {
+public class  InitialDataLoader implements InitializingBean {
     private final Resource initialDataResource;
     private final TraineeRepository traineeRepository;
     private final TrainerRepository trainerRepository;
@@ -132,10 +133,8 @@ public class InitialDataLoader implements InitializingBean {
 
     private void validateTrainee(TraineeEntity trainee) {
         if (trainee.getUser() == null
-                || trainee.getUser().getFirstName() == null
-                || trainee.getUser().getFirstName().isBlank()
-                || trainee.getUser().getLastName() == null
-                || trainee.getUser().getLastName().isBlank()) {
+                || !StringUtils.hasText(trainee.getUser().getFirstName())
+                || !StringUtils.hasText(trainee.getUser().getLastName())) {
             throw new InvalidInitializationDataException("Trainee has no valid user profile");
         }
 
@@ -146,10 +145,8 @@ public class InitialDataLoader implements InitializingBean {
 
     private void validateTrainer(TrainerEntity trainer) {
         if (trainer.getUser() == null
-                || trainer.getUser().getFirstName() == null
-                || trainer.getUser().getFirstName().isBlank()
-                || trainer.getUser().getLastName() == null
-                || trainer.getUser().getLastName().isBlank()) {
+                || !StringUtils.hasText(trainer.getUser().getFirstName())
+                || !StringUtils.hasText(trainer.getUser().getLastName())) {
             throw new InvalidInitializationDataException("Trainer has no valid user profile");
         }
 
@@ -159,7 +156,7 @@ public class InitialDataLoader implements InitializingBean {
     }
 
     private void validateTraining(TrainingEntity training) {
-        if (training.getName() == null || training.getName().isBlank()) {
+        if (!StringUtils.hasText(training.getName())) {
             throw new InvalidInitializationDataException("Training has no name: id=" + training.getId());
         }
         if (training.getTrainingType() == null) {
