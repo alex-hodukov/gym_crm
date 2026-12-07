@@ -11,12 +11,12 @@ import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 @Service
 public class CredentialService {
     private static final int PASSWORD_LENGTH = 10;
-    private static final String PASSWORD_CHARACTERS =
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+    private static final String PASSWORD_CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
 
     private final TraineeRepository traineeRepository;
     private final TrainerRepository trainerRepository;
@@ -24,8 +24,7 @@ public class CredentialService {
     private final ConcurrentMap<String, Boolean> reservedUsernames = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, AtomicLong> suffixCounters = new ConcurrentHashMap<>();
 
-    public CredentialService(TraineeRepository traineeRepository,
-                             TrainerRepository trainerRepository) {
+    public CredentialService(TraineeRepository traineeRepository, TrainerRepository trainerRepository) {
         this.traineeRepository = traineeRepository;
         this.trainerRepository = trainerRepository;
     }
@@ -52,8 +51,11 @@ public class CredentialService {
                 continue;
             }
 
-            if (traineeRepository.findByUsernameIgnoreCase(candidate).isPresent()
-                    || trainerRepository.findByUsernameIgnoreCase(candidate).isPresent()) {
+            boolean exists = traineeRepository.findByUsernameIgnoreCase(candidate).isPresent()
+                    || trainerRepository.findByUsernameIgnoreCase(candidate).isPresent();
+
+            if (exists) {
+                reservedUsernames.remove(normalizedCandidate);
                 continue;
             }
 
@@ -62,12 +64,10 @@ public class CredentialService {
     }
 
     private String generatePassword() {
-        StringBuilder password = new StringBuilder(PASSWORD_LENGTH);
-        for (int index = 0; index < PASSWORD_LENGTH; index++) {
-            int characterIndex = random.nextInt(PASSWORD_CHARACTERS.length());
-            password.append(PASSWORD_CHARACTERS.charAt(characterIndex));
-        }
-        return password.toString();
+        return random.ints(PASSWORD_LENGTH, 0, PASSWORD_CHARACTERS.length())
+                .mapToObj(PASSWORD_CHARACTERS::charAt)
+                .map(Object::toString)
+                .collect(Collectors.joining());
     }
 
     private void validateName(String name, String fieldName) {
