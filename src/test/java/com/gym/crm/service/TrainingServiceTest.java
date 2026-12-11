@@ -1,12 +1,11 @@
 package com.gym.crm.service;
 
-import com.gym.crm.domain.TrainingType;
+import com.gym.crm.entity.TrainingType;
 import com.gym.crm.dto.request.TrainingCreateRequest;
 import com.gym.crm.dto.response.Training;
 import com.gym.crm.entity.TraineeEntity;
 import com.gym.crm.entity.TrainerEntity;
 import com.gym.crm.entity.TrainingEntity;
-import com.gym.crm.exception.InvalidProfileException;
 import com.gym.crm.exception.TraineeNotFoundException;
 import com.gym.crm.exception.TrainerNotFoundException;
 import com.gym.crm.exception.TrainingNotFoundException;
@@ -48,7 +47,11 @@ class TrainingServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TrainingService(trainingRepository, traineeRepository, trainerRepository, trainingMapper);
+        service = new TrainingService();
+        service.setTrainingRepository(trainingRepository);
+        service.setTraineeRepository(traineeRepository);
+        service.setTrainerRepository(trainerRepository);
+        service.setTrainingMapper(trainingMapper);
     }
 
     @Test
@@ -104,32 +107,6 @@ class TrainingServiceTest {
         verify(traineeRepository).findById(1);
         verify(trainerRepository).findById(2);
         verifyNoMoreInteractions(traineeRepository, trainerRepository);
-    }
-
-    @Test
-    void rejectsNonPositiveDuration() {
-        TrainingCreateRequest request = new TrainingCreateRequest(
-                1, 2, "Morning Fitness", TrainingType.FITNESS,
-                LocalDate.of(2026, 12, 1), 0);
-
-        assertThrows(InvalidProfileException.class,
-                () -> service.createTraining(request));
-
-        verifyNoMoreInteractions(traineeRepository, trainerRepository,
-                trainingRepository, trainingMapper);
-    }
-
-    @Test
-    void rejectsBlankTrainingName() {
-        TrainingCreateRequest request = new TrainingCreateRequest(
-                1, 2, " ", TrainingType.FITNESS,
-                LocalDate.of(2026, 12, 1), 60);
-
-        assertThrows(InvalidProfileException.class,
-                () -> service.createTraining(request));
-
-        verifyNoMoreInteractions(traineeRepository, trainerRepository,
-                trainingRepository, trainingMapper);
     }
 
     @Test

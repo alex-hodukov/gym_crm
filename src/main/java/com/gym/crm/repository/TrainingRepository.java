@@ -2,6 +2,7 @@ package com.gym.crm.repository;
 
 import com.gym.crm.entity.TrainingEntity;
 import com.gym.crm.exception.EntityNotStoredException;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
 
@@ -11,10 +12,11 @@ import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class TrainingRepository {
-    private final Map<Long, TrainingEntity> storage;
+    private Map<Long, TrainingEntity> storage;
     private final AtomicLong idSequence = new AtomicLong();
 
-    public TrainingRepository(@Qualifier("trainingStorage") Map<Long, TrainingEntity> trainingStorage) {
+    @Autowired
+    public void setStorage(@Qualifier("trainingStorage") Map<Long, TrainingEntity> trainingStorage) {
         this.storage = trainingStorage;
     }
 

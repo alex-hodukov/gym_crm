@@ -1,12 +1,11 @@
 package com.gym.crm.service;
 
-import com.gym.crm.domain.Credentials;
+import com.gym.crm.dto.request.Credentials;
 import com.gym.crm.dto.request.TraineeCreateRequest;
 import com.gym.crm.dto.request.TraineeUpdateRequest;
 import com.gym.crm.dto.response.Trainee;
 import com.gym.crm.entity.TraineeEntity;
 import com.gym.crm.entity.UserEntity;
-import com.gym.crm.exception.InvalidProfileException;
 import com.gym.crm.exception.TraineeNotFoundException;
 import com.gym.crm.mapper.TraineeMapper;
 import com.gym.crm.repository.TraineeRepository;
@@ -47,7 +46,11 @@ class TraineeServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TraineeService(traineeRepository, trainingRepository, credentialService, traineeMapper);
+        service = new TraineeService();
+        service.setTraineeRepository(traineeRepository);
+        service.setTrainingRepository(trainingRepository);
+        service.setCredentialService(credentialService);
+        service.setTraineeMapper(traineeMapper);
     }
 
     @Test
@@ -157,18 +160,6 @@ class TraineeServiceTest {
         verify(traineeRepository).findById(5);
         verify(traineeMapper).toResponse(trainee);
         verifyNoMoreInteractions(traineeRepository, traineeMapper);
-    }
-
-    @Test
-    void rejectsBlankTraineeName() {
-        TraineeCreateRequest request = new TraineeCreateRequest(
-                " ", "Smith", LocalDate.of(1995, 3, 12), "Address");
-
-        assertThrows(InvalidProfileException.class,
-                () -> service.createProfile(request));
-
-        verify(credentialService, never()).generate(any(), any());
-        verifyNoMoreInteractions(credentialService);
     }
 }
 

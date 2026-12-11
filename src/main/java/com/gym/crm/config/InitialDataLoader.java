@@ -6,10 +6,12 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.gym.crm.entity.TraineeEntity;
 import com.gym.crm.entity.TrainerEntity;
 import com.gym.crm.entity.TrainingEntity;
+import com.gym.crm.entity.TrainingType;
 import com.gym.crm.exception.InvalidInitializationDataException;
 import com.gym.crm.repository.TraineeRepository;
 import com.gym.crm.repository.TrainerRepository;
 import com.gym.crm.repository.TrainingRepository;
+import com.gym.crm.service.TrainingTypeService;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -30,6 +32,7 @@ public class  InitialDataLoader implements InitializingBean {
     private final TrainingRepository trainingRepository;
     private final Map<Long, TraineeEntity> traineeStorage;
     private final Map<Long, TrainerEntity> trainerStorage;
+    private final TrainingTypeService trainingTypeService;
     private final ObjectMapper objectMapper;
 
     private boolean loaded;
@@ -39,13 +42,15 @@ public class  InitialDataLoader implements InitializingBean {
                              TrainerRepository trainerRepository,
                              TrainingRepository trainingRepository,
                              @Qualifier("traineeStorage") Map<Long, TraineeEntity> traineeStorage,
-                             @Qualifier("trainerStorage") Map<Long, TrainerEntity> trainerStorage) {
+                             @Qualifier("trainerStorage") Map<Long, TrainerEntity> trainerStorage,
+                             TrainingTypeService trainingTypeService) {
         this.initialDataResource = initialDataResource;
         this.traineeRepository = traineeRepository;
         this.trainerRepository = trainerRepository;
         this.trainingRepository = trainingRepository;
         this.traineeStorage = traineeStorage;
         this.trainerStorage = trainerStorage;
+        this.trainingTypeService = trainingTypeService;
 
         this.objectMapper = new ObjectMapper();
         this.objectMapper.registerModule(new JavaTimeModule());
@@ -93,7 +98,20 @@ public class  InitialDataLoader implements InitializingBean {
         Set<Long> ids = new HashSet<>();
 
         for (JsonNode node : collection) {
-            TrainerEntity trainer = objectMapper.convertValue(node, TrainerEntity.class);
+            TrainerEntity trainer = new TrainerEntity();
+            trainer.setId(node.path("id").asLong());
+
+            JsonNode userNode = node.get("user");
+            if (userNode != null) {
+                trainer.setUser(objectMapper.convertValue(userNode, com.gym.crm.entity.UserEntity.class));
+            }
+
+            JsonNode specializationNode = node.get("specialization");
+            if (specializationNode != null && specializationNode.isTextual()) {
+                TrainingType specialization = TrainingType.valueOf(specializationNode.asText());
+                trainer.setSpecialization(trainingTypeService.resolve(specialization));
+            }
+
             validateId("trainer", trainer.getId(), ids);
             validateTrainer(trainer);
             trainerRepository.restore(trainer);
@@ -105,7 +123,24 @@ public class  InitialDataLoader implements InitializingBean {
         Set<Long> ids = new HashSet<>();
 
         for (JsonNode node : collection) {
-            TrainingEntity training = objectMapper.convertValue(node, TrainingEntity.class);
+            TrainingEntity training = new TrainingEntity();
+            training.setId(node.path("id").asLong());
+            training.setTraineeId(node.path("traineeId").asLong());
+            training.setTrainerId(node.path("trainerId").asLong());
+            training.setName(node.path("name").asText(null));
+
+            JsonNode trainingTypeNode = node.get("trainingType");
+            if (trainingTypeNode != null && trainingTypeNode.isTextual()) {
+                TrainingType trainingType = TrainingType.valueOf(trainingTypeNode.asText());
+                training.setTrainingType(trainingTypeService.resolve(trainingType));
+            }
+
+            JsonNode trainingDateNode = node.get("trainingDate");
+            if (trainingDateNode != null && trainingDateNode.isTextual()) {
+                training.setTrainingDate(java.time.LocalDate.parse(trainingDateNode.asText()));
+            }
+            training.setDurationMinutes(node.path("durationMinutes").asInt());
+
             validateId("training", training.getId(), ids);
             validateTraining(training);
             trainingRepository.restore(training);
@@ -178,4 +213,3 @@ public class  InitialDataLoader implements InitializingBean {
         }
     }
 }
-

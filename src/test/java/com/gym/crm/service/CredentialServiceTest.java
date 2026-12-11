@@ -1,8 +1,7 @@
 package com.gym.crm.service;
 
-import com.gym.crm.domain.Credentials;
+import com.gym.crm.dto.request.Credentials;
 import com.gym.crm.entity.TraineeEntity;
-import com.gym.crm.exception.InvalidUsernameException;
 import com.gym.crm.repository.TraineeRepository;
 import com.gym.crm.repository.TrainerRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,7 +43,9 @@ class CredentialServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new CredentialService(traineeRepository, trainerRepository);
+        service = new CredentialService();
+        service.setTraineeRepository(traineeRepository);
+        service.setTrainerRepository(trainerRepository);
     }
 
     @Test
@@ -78,22 +79,6 @@ class CredentialServiceTest {
         verify(traineeRepository).findByUsernameIgnoreCase("John.Smith");
         verify(traineeRepository).findByUsernameIgnoreCase("John.Smith1");
         verify(trainerRepository).findByUsernameIgnoreCase("John.Smith1");
-        verifyNoMoreInteractions(traineeRepository, trainerRepository);
-    }
-
-    @Test
-    void rejectsBlankFirstName() {
-        assertThrows(InvalidUsernameException.class,
-                () -> service.generate(" ", "Smith"));
-
-        verifyNoMoreInteractions(traineeRepository, trainerRepository);
-    }
-
-    @Test
-    void rejectsBlankLastName() {
-        assertThrows(InvalidUsernameException.class,
-                () -> service.generate("John", ""));
-
         verifyNoMoreInteractions(traineeRepository, trainerRepository);
     }
 

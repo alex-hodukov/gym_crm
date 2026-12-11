@@ -1,4 +1,4 @@
-package com.gym.crm.domain;
+package com.gym.crm.entity;
 
 public enum TrainingType {
     FITNESS,

@@ -1,16 +1,19 @@
 package com.gym.crm.entity;
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDate;
-import java.util.Objects;
 
 @Getter
 @Setter
 @NoArgsConstructor
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class TraineeEntity {
+
+    @EqualsAndHashCode.Include
     private long id;
     private UserEntity user;
     private LocalDate dateOfBirth;
@@ -22,19 +25,4 @@ public class TraineeEntity {
         this.address = address;
     }
 
-    @Override
-    public boolean equals(Object object) {
-        if (this == object) {
-            return true;
-        }
-        if (!(object instanceof TraineeEntity that)) {
-            return false;
-        }
-        return id != 0 && id == that.id;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(id);
-    }
 }

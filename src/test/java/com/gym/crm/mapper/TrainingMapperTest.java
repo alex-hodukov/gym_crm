@@ -1,15 +1,21 @@
 package com.gym.crm.mapper;
 
-import com.gym.crm.domain.TrainingType;
 import com.gym.crm.dto.request.TrainingCreateRequest;
 import com.gym.crm.dto.response.Training;
 import com.gym.crm.entity.TrainingEntity;
+import com.gym.crm.entity.TrainingType;
+import com.gym.crm.entity.TrainingTypeEntity;
+import com.gym.crm.service.TrainingTypeService;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class TrainingMapperTest {
 
@@ -17,7 +23,13 @@ class TrainingMapperTest {
 
     @BeforeEach
     void setUp() {
+        Map<Long, TrainingTypeEntity> trainingTypes = new ConcurrentHashMap<>();
+        for (TrainingType type : TrainingType.values()) {
+            long id = type.ordinal() + 1L;
+            trainingTypes.put(id, new TrainingTypeEntity(id, type));
+        }
         mapper = new TrainingMapper();
+        mapper.setTrainingTypeService(new TrainingTypeService(trainingTypes));
     }
 
     @Test
@@ -31,7 +43,8 @@ class TrainingMapperTest {
         assertEquals(3, entity.getTraineeId());
         assertEquals(8, entity.getTrainerId());
         assertEquals("Morning strength", entity.getName());
-        assertEquals(TrainingType.STRENGTH, entity.getTrainingType());
+        assertNotNull(entity.getTrainingType());
+        assertEquals(TrainingType.STRENGTH, entity.getTrainingType().getName());
         assertEquals(trainingDate, entity.getTrainingDate());
         assertEquals(75, entity.getDurationMinutes());
     }
@@ -40,7 +53,12 @@ class TrainingMapperTest {
     void toResponseMapsEntity() {
         LocalDate trainingDate = LocalDate.of(2026, 12, 8);
         TrainingEntity entity = new TrainingEntity(
-                5, 12, "Cardio session", TrainingType.CARDIO, trainingDate, 45);
+                5,
+                12,
+                "Cardio session",
+                new TrainingTypeEntity(1, TrainingType.CARDIO),
+                trainingDate,
+                45);
         entity.setId(21);
 
         Training response = mapper.toResponse(entity);

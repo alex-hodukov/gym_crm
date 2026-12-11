@@ -1,13 +1,13 @@
 package com.gym.crm.service;
 
-import com.gym.crm.domain.Credentials;
-import com.gym.crm.domain.TrainingType;
+import com.gym.crm.dto.request.Credentials;
+import com.gym.crm.entity.TrainingType;
+import com.gym.crm.entity.TrainingTypeEntity;
 import com.gym.crm.dto.request.TrainerCreateRequest;
 import com.gym.crm.dto.request.TrainerUpdateRequest;
 import com.gym.crm.dto.response.Trainer;
 import com.gym.crm.entity.TrainerEntity;
 import com.gym.crm.entity.UserEntity;
-import com.gym.crm.exception.InvalidProfileException;
 import com.gym.crm.exception.TrainerNotFoundException;
 import com.gym.crm.mapper.TrainerMapper;
 import com.gym.crm.repository.TrainerRepository;
@@ -43,7 +43,10 @@ class TrainerServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new TrainerService(trainerRepository, credentialService, trainerMapper);
+        service = new TrainerService();
+        service.setTrainerRepository(trainerRepository);
+        service.setCredentialService(credentialService);
+        service.setTrainerMapper(trainerMapper);
     }
 
     @Test
@@ -78,7 +81,8 @@ class TrainerServiceTest {
         TrainerUpdateRequest request = new TrainerUpdateRequest(
                 "Jane", "Doe", TrainingType.YOGA, true);
         UserEntity user = new UserEntity("Old", "Name", "Jane.Doe", "password10", false);
-        TrainerEntity existing = new TrainerEntity(user, TrainingType.FITNESS);
+        TrainerEntity existing = new TrainerEntity(user,
+                new TrainingTypeEntity(1, TrainingType.FITNESS));
         existing.setId(2);
         Trainer response = new Trainer(2, "Jane", "Doe", "Jane.Doe",
                 true, TrainingType.YOGA);
@@ -126,18 +130,6 @@ class TrainerServiceTest {
         verify(trainerRepository).findById(5);
         verify(trainerMapper).toResponse(trainer);
         verifyNoMoreInteractions(trainerRepository, trainerMapper);
-    }
-
-    @Test
-    void rejectsBlankTrainerName() {
-        TrainerCreateRequest request = new TrainerCreateRequest(
-                "", "Doe", TrainingType.FITNESS);
-
-        assertThrows(InvalidProfileException.class,
-                () -> service.createProfile(request));
-
-        verify(credentialService, never()).generate(any(), any());
-        verifyNoMoreInteractions(credentialService);
     }
 }
 

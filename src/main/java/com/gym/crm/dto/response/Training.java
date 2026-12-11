@@ -1,6 +1,6 @@
 package com.gym.crm.dto.response;
 
-import com.gym.crm.domain.TrainingType;
+import com.gym.crm.entity.TrainingType;
 
 import java.time.LocalDate;
 
