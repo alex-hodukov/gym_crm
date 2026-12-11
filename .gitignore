@@ -1,0 +1,8 @@
+# IntelliJ IDEA
+.idea/
+
+# Output files
+/target
+
+# Task documentation
+/docs
