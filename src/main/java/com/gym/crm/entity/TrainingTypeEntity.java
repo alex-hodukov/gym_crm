@@ -9,10 +9,9 @@ import lombok.Setter;
 @Getter
 @Setter
 @AllArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode
 public class TrainingTypeEntity {
 
-    @EqualsAndHashCode.Include
     private long id;
     private TrainingType name;
 }

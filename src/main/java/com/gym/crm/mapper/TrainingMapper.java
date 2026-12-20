@@ -32,9 +32,7 @@ public class TrainingMapper {
                 training.getTraineeId(),
                 training.getTrainerId(),
                 training.getName(),
-                training.getTrainingType() == null
-                        ? null
-                        : training.getTrainingType().getName(),
+                training.getTrainingType().getName(),
                 training.getTrainingDate(),
                 training.getDurationMinutes());
     }

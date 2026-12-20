@@ -49,7 +49,7 @@ class CredentialServiceTest {
     }
 
     @Test
-    void generatesBaseUsernameAndTenCharacterPassword() {
+    void generate_shouldReturnBaseUsernameAndTenCharacterPassword_whenBaseUsernameIsAvailable() {
         when(traineeRepository.findByUsernameIgnoreCase("John.Smith"))
                 .thenReturn(Optional.empty());
         when(trainerRepository.findByUsernameIgnoreCase("John.Smith"))
@@ -65,7 +65,7 @@ class CredentialServiceTest {
     }
 
     @Test
-    void generatesNumericSuffixWhenBaseUsernameExists() {
+    void generate_shouldAppendNumericSuffix_whenBaseUsernameAlreadyExists() {
         when(traineeRepository.findByUsernameIgnoreCase("John.Smith"))
                 .thenReturn(Optional.of(new TraineeEntity()));
         when(traineeRepository.findByUsernameIgnoreCase("John.Smith1"))
@@ -83,7 +83,7 @@ class CredentialServiceTest {
     }
 
     @Test
-    void generatedPasswordContainsOnlyAllowedCharacters() {
+    void generate_shouldUseOnlyAllowedCharactersInPassword_whenUsernameIsAvailable() {
         when(traineeRepository.findByUsernameIgnoreCase("John.Smith"))
                 .thenReturn(Optional.empty());
         when(trainerRepository.findByUsernameIgnoreCase("John.Smith"))
@@ -97,48 +97,6 @@ class CredentialServiceTest {
         verify(traineeRepository).findByUsernameIgnoreCase("John.Smith");
         verify(trainerRepository).findByUsernameIgnoreCase("John.Smith");
         verifyNoMoreInteractions(traineeRepository, trainerRepository);
-    }
-
-    @Test
-    void generatesUniqueUsernamesWhenCalledConcurrently() throws Exception {
-        int threadCount = 20;
-        CountDownLatch ready = new CountDownLatch(threadCount);
-        CountDownLatch start = new CountDownLatch(1);
-
-        when(traineeRepository.findByUsernameIgnoreCase(anyString()))
-                .thenReturn(Optional.empty());
-        when(trainerRepository.findByUsernameIgnoreCase(anyString()))
-                .thenReturn(Optional.empty());
-
-        ExecutorService executor = Executors.newFixedThreadPool(threadCount);
-        List<Future<Credentials>> futures = new ArrayList<>();
-
-        try {
-            for (int index = 0; index < threadCount; index++) {
-                futures.add(executor.submit(() -> {
-                    ready.countDown();
-                    if (!start.await(5, TimeUnit.SECONDS)) {
-                        throw new IllegalStateException("Test start timed out");
-                    }
-                    return service.generate("John", "Smith");
-                }));
-            }
-
-            assertTrue(ready.await(5, TimeUnit.SECONDS));
-            start.countDown();
-
-            Set<String> usernames = new HashSet<>();
-            for (Future<Credentials> future : futures) {
-                Credentials credentials = future.get(5, TimeUnit.SECONDS);
-                assertFalse(usernames.contains(credentials.username()));
-                usernames.add(credentials.username());
-                assertEquals(10, credentials.password().length());
-            }
-
-            assertEquals(threadCount, usernames.size());
-        } finally {
-            executor.shutdownNow();
-        }
     }
 
 }

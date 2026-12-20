@@ -52,25 +52,25 @@ public class TraineeService {
         TraineeEntity trainee = traineeRepository.findById(id)
                 .orElseThrow(() -> new TraineeNotFoundException(id));
 
-        traineeMapper.updateEntity(request, trainee);
-        TraineeEntity updated = traineeRepository.save(trainee);
+        TraineeEntity updatedTrainee = traineeMapper.updateEntity(request, trainee);
+        TraineeEntity updated = traineeRepository.save(updatedTrainee);
 
         log.info("Updated trainee profile id={}", id);
         return traineeMapper.toResponse(updated);
     }
 
-    public void deleteProfile(long id) {
-        traineeRepository.findById(id)
-                .orElseThrow(() -> new TraineeNotFoundException(id));
+    public void deleteProfile(String username) {
+        TraineeEntity trainee = traineeRepository.findByUsernameIgnoreCase(username)
+                .orElseThrow(() -> new TraineeNotFoundException(username));
 
-        trainingRepository.deleteByTraineeId(id);
-        traineeRepository.deleteById(id);
-        log.info("Deleted trainee profile id={}", id);
+        trainingRepository.deleteByTraineeId(trainee.getId());
+        traineeRepository.deleteByUsernameIgnoreCase(username);
+        log.info("Deleted trainee profile username={}", username);
     }
 
-    public Trainee selectProfile(long id) {
-        return traineeRepository.findById(id)
+    public Trainee selectProfile(String username) {
+        return traineeRepository.findByUsernameIgnoreCase(username)
                 .map(traineeMapper::toResponse)
-                .orElseThrow(() -> new TraineeNotFoundException(id));
+                .orElseThrow(() -> new TraineeNotFoundException(username));
     }
 }

@@ -22,20 +22,32 @@ public class TrainerMapper {
         return new TrainerEntity(user, trainingTypeService.resolve(request.specialization()));
     }
 
-    public void updateEntity(TrainerUpdateRequest request, TrainerEntity trainer) {
-        trainer.setSpecialization(trainingTypeService.resolve(request.specialization()));
+    public TrainerEntity updateEntity(TrainerUpdateRequest request, TrainerEntity trainer) {
+        UserEntity existingUser = trainer.getUser();
+        UserEntity updatedUser = new UserEntity(
+                existingUser.getId(),
+                request.firstName(),
+                request.lastName(),
+                existingUser.getUsername(),
+                existingUser.getPassword(),
+                existingUser.isActive());
+
+        TrainerEntity updatedTrainer = new TrainerEntity(
+                updatedUser,
+                trainingTypeService.resolve(request.specialization()));
+        updatedTrainer.setId(trainer.getId());
+
+        return updatedTrainer;
     }
 
     public Trainer toResponse(TrainerEntity trainer) {
         UserEntity user = trainer.getUser();
+
         return new Trainer(
                 trainer.getId(),
                 user.getFirstName(),
                 user.getLastName(),
                 user.getUsername(),
-                user.isActive(),
-                trainer.getSpecialization() == null
-                        ? null
-                        : trainer.getSpecialization().getName());
+                trainer.getSpecialization().getName());
     }
 }

@@ -2,8 +2,6 @@ package com.gym.crm.service;
 
 import com.gym.crm.entity.TrainingType;
 import com.gym.crm.entity.TrainingTypeEntity;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -12,8 +10,7 @@ import java.util.Map;
 public class TrainingTypeService {
     private final Map<Long, TrainingTypeEntity> trainingTypeStorage;
 
-    public TrainingTypeService(
-            @Qualifier("trainingTypeStorage") Map<Long, TrainingTypeEntity> trainingTypeStorage) {
+    public TrainingTypeService(Map<Long, TrainingTypeEntity> trainingTypeStorage) {
         this.trainingTypeStorage = trainingTypeStorage;
     }
 

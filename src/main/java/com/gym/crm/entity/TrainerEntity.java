@@ -8,10 +8,9 @@ import lombok.Setter;
 @Getter
 @Setter
 @NoArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode
 public class TrainerEntity {
 
-    @EqualsAndHashCode.Include
     private long id;
     private UserEntity user;
     private TrainingTypeEntity specialization;

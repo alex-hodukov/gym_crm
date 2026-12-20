@@ -47,16 +47,16 @@ public class TrainerService {
         TrainerEntity trainer = trainerRepository.findById(id)
                 .orElseThrow(() -> new TrainerNotFoundException(id));
 
-        trainerMapper.updateEntity(request, trainer);
-        TrainerEntity updated = trainerRepository.save(trainer);
+        TrainerEntity updatedTrainer = trainerMapper.updateEntity(request, trainer);
+        TrainerEntity updated = trainerRepository.save(updatedTrainer);
 
         log.info("Updated trainer profile id={}", id);
         return trainerMapper.toResponse(updated);
     }
 
-    public Trainer selectProfile(long id) {
-        return trainerRepository.findById(id)
+    public Trainer selectProfile(String username) {
+        return trainerRepository.findByUsernameIgnoreCase(username)
                 .map(trainerMapper::toResponse)
-                .orElseThrow(() -> new TrainerNotFoundException(id));
+                .orElseThrow(() -> new TrainerNotFoundException(username));
     }
 }

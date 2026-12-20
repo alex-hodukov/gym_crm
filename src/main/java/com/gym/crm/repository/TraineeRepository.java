@@ -3,7 +3,6 @@ package com.gym.crm.repository;
 import com.gym.crm.entity.TraineeEntity;
 import com.gym.crm.exception.EntityNotStoredException;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Repository;
 
 import java.util.Map;
@@ -16,11 +15,11 @@ public class TraineeRepository {
     private final AtomicLong idSequence = new AtomicLong();
 
     @Autowired
-    public void setStorage(@Qualifier("traineeStorage") Map<Long, TraineeEntity> traineeStorage) {
+    public void setStorage(Map<Long, TraineeEntity> traineeStorage) {
         this.storage = traineeStorage;
     }
 
-    public TraineeEntity save(TraineeEntity trainee) {
+    public TraineeEntity  save(TraineeEntity trainee) {
         if (trainee.getId() == 0) {
             trainee.setId(idSequence.incrementAndGet());
         } else if (!storage.containsKey(trainee.getId())) {
@@ -41,8 +40,8 @@ public class TraineeRepository {
                 .findFirst();
     }
 
-    public void deleteById(long id) {
-        storage.remove(id);
+    public void deleteByUsernameIgnoreCase(String username) {
+        storage.entrySet().removeIf(entry -> entry.getValue().getUser().getUsername().equalsIgnoreCase(username));
     }
 
     public void restore(TraineeEntity trainee) {

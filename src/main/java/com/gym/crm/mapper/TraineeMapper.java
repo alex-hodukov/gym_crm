@@ -13,19 +13,33 @@ public class TraineeMapper {
         return new TraineeEntity(user, request.dateOfBirth(), request.address());
     }
 
-    public void updateEntity(TraineeUpdateRequest request, TraineeEntity trainee) {
-        trainee.setDateOfBirth(request.dateOfBirth());
-        trainee.setAddress(request.address());
+    public TraineeEntity updateEntity(TraineeUpdateRequest request, TraineeEntity trainee) {
+        UserEntity existingUser = trainee.getUser();
+        UserEntity updatedUser = new UserEntity(
+                existingUser.getId(),
+                request.firstName(),
+                request.lastName(),
+                existingUser.getUsername(),
+                existingUser.getPassword(),
+                existingUser.isActive());
+
+        TraineeEntity updatedTrainee = new TraineeEntity(
+                updatedUser,
+                request.dateOfBirth(),
+                request.address());
+        updatedTrainee.setId(trainee.getId());
+
+        return updatedTrainee;
     }
 
     public Trainee toResponse(TraineeEntity trainee) {
         UserEntity user = trainee.getUser();
+
         return new Trainee(
                 trainee.getId(),
                 user.getFirstName(),
                 user.getLastName(),
                 user.getUsername(),
-                user.isActive(),
                 trainee.getDateOfBirth(),
                 trainee.getAddress());
     }

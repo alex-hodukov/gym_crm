@@ -34,8 +34,8 @@ public final class GymCrmApplication {
             TrainingService trainingService = context.getBean(TrainingService.class);
 
             printSection("INITIAL DATA");
-            Trainee existingTrainee = traineeService.selectProfile(1);
-            Trainer existingTrainer = trainerService.selectProfile(1);
+            Trainee existingTrainee = traineeService.selectProfile("John.Smith");
+            Trainer existingTrainer = trainerService.selectProfile("Jane.Doe");
             Training existingTraining = trainingService.selectTraining(1);
 
             log.info("Existing trainee: {}", existingTrainee);
@@ -77,27 +77,25 @@ public final class GymCrmApplication {
                             "Demo",
                             "Athlete",
                             LocalDate.of(2000, 1, 15),
-                            "456 New Street",
-                            true));
+                            "456 New Street"));
 
             Trainer updatedTrainer = trainerService.updateProfile(
                     trainer.id(),
                     new TrainerUpdateRequest(
                             "Alex",
                             "Senior-Coach",
-                            TrainingType.STRENGTH,
-                            true));
+                            TrainingType.STRENGTH));
 
             log.info("Updated trainee: {}", updatedTrainee);
             log.info("Updated trainer: {}", updatedTrainer);
 
             printSection("VERIFY RESULTS");
-            log.info("Trainee lookup: {}", traineeService.selectProfile(trainee.id()));
-            log.info("Trainer lookup: {}", trainerService.selectProfile(trainer.id()));
+            log.info("Trainee lookup: {}", traineeService.selectProfile(trainee.username()));
+            log.info("Trainer lookup: {}", trainerService.selectProfile(trainer.username()));
             log.info("Training lookup: {}", trainingService.selectTraining(training.id()));
 
             printSection("CLEANUP");
-            traineeService.deleteProfile(trainee.id());
+            traineeService.deleteProfile(trainee.username());
             log.info("Deleted demo trainee #{} and its linked training sessions", trainee.id());
             log.info("Demo workflow completed successfully");
         }

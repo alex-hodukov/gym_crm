@@ -22,4 +22,9 @@ Run the complete test suite:
 mvn test
 ```
 
+Generating a JaCoCo code coverage report:
+
+```powershell
+mvn clean test jacoco:report
+
 The JaCoCo report is generated under `target/site/jacoco/index.html`.

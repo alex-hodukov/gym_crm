@@ -33,32 +33,29 @@ class TrainingMapperTest {
     }
 
     @Test
-    void toEntityMapsCreateRequest() {
+    void toEntity_shouldMapAllFieldsCorrectly() {
         LocalDate trainingDate = LocalDate.of(2026, 12, 7);
-        TrainingCreateRequest request = new TrainingCreateRequest(
-                3, 8, "Morning strength", TrainingType.STRENGTH, trainingDate, 75);
+        TrainingCreateRequest request = new TrainingCreateRequest(3, 8, "Morning strength",
+                TrainingType.STRENGTH, trainingDate, 75);
 
         TrainingEntity entity = mapper.toEntity(request);
 
+        assertEquals(0L, entity.getId());
         assertEquals(3, entity.getTraineeId());
         assertEquals(8, entity.getTrainerId());
         assertEquals("Morning strength", entity.getName());
         assertNotNull(entity.getTrainingType());
+        assertEquals(6L, entity.getTrainingType().getId());
         assertEquals(TrainingType.STRENGTH, entity.getTrainingType().getName());
         assertEquals(trainingDate, entity.getTrainingDate());
         assertEquals(75, entity.getDurationMinutes());
     }
 
     @Test
-    void toResponseMapsEntity() {
+    void toResponse_shouldMapAllFieldsCorrectly() {
         LocalDate trainingDate = LocalDate.of(2026, 12, 8);
-        TrainingEntity entity = new TrainingEntity(
-                5,
-                12,
-                "Cardio session",
-                new TrainingTypeEntity(1, TrainingType.CARDIO),
-                trainingDate,
-                45);
+        TrainingEntity entity = new TrainingEntity(5, 12, "Cardio session",
+                new TrainingTypeEntity(1, TrainingType.CARDIO), trainingDate, 45);
         entity.setId(21);
 
         Training response = mapper.toResponse(entity);

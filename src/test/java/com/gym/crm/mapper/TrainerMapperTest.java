@@ -15,7 +15,11 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TrainerMapperTest {
 
@@ -33,36 +37,62 @@ class TrainerMapperTest {
     }
 
     @Test
-    void toEntityMapsCreateRequestAndUser() {
+    void toEntity_shouldMapAllFieldsCorrectly() {
         UserEntity user = new UserEntity("Alex", "Brown", "Alex.Brown", "password", true);
+        user.setId(9);
         TrainerCreateRequest request = new TrainerCreateRequest("Alex", "Brown", TrainingType.FITNESS);
 
         TrainerEntity entity = mapper.toEntity(request, user);
 
         assertSame(user, entity.getUser());
+        assertEquals(0L, entity.getId());
+        assertEquals(9L, entity.getUser().getId());
+        assertEquals("Alex", entity.getUser().getFirstName());
+        assertEquals("Brown", entity.getUser().getLastName());
+        assertEquals("Alex.Brown", entity.getUser().getUsername());
+        assertEquals("password", entity.getUser().getPassword());
+        assertTrue(entity.getUser().isActive());
+        assertEquals(1L, entity.getSpecialization().getId());
         assertEquals(TrainingType.FITNESS, entity.getSpecialization().getName());
     }
 
     @Test
-    void updateEntityUpdatesSpecialization() {
-        TrainerEntity entity = new TrainerEntity(
-                new UserEntity("Alex", "Brown", "Alex.Brown", "password", true),
-                new TrainingTypeEntity(5, TrainingType.CARDIO));
-        TrainerUpdateRequest request = new TrainerUpdateRequest(
-                "Ignored", "Ignored", TrainingType.STRENGTH, false);
+    void updateEntity_shouldReturnNewInstanceAndNotMutateOriginal() {
+        UserEntity existingUser = new UserEntity("Old", "Name", "Alex.Brown", "password", false);
+        existingUser.setId(8);
+        TrainerEntity entity = new TrainerEntity(existingUser, new TrainingTypeEntity(5, TrainingType.CARDIO));
+        entity.setId(17);
+        TrainerUpdateRequest request = new TrainerUpdateRequest("Alex", "Brown", TrainingType.STRENGTH);
 
-        mapper.updateEntity(request, entity);
+        TrainerEntity updated = mapper.updateEntity(request, entity);
 
-        assertEquals(TrainingType.STRENGTH, entity.getSpecialization().getName());
-        assertEquals("Alex", entity.getUser().getFirstName());
-        assertTrue(entity.getUser().isActive());
+        assertNotSame(entity, updated);
+        assertNotSame(existingUser, updated.getUser());
+        assertEquals(17L, updated.getId());
+        assertEquals(8L, updated.getUser().getId());
+        assertEquals("Alex", updated.getUser().getFirstName());
+        assertEquals("Brown", updated.getUser().getLastName());
+        assertEquals("Alex.Brown", updated.getUser().getUsername());
+        assertEquals("password", updated.getUser().getPassword());
+        assertFalse(updated.getUser().isActive());
+        assertEquals(6L, updated.getSpecialization().getId());
+        assertEquals(TrainingType.STRENGTH, updated.getSpecialization().getName());
+
+        assertEquals("Old", entity.getUser().getFirstName());
+        assertEquals("Name", entity.getUser().getLastName());
+        assertEquals(8L, entity.getUser().getId());
+        assertEquals("Alex.Brown", entity.getUser().getUsername());
+        assertEquals("password", entity.getUser().getPassword());
+        assertFalse(entity.getUser().isActive());
+        assertEquals(17L, entity.getId());
+        assertEquals(5L, entity.getSpecialization().getId());
+        assertEquals(TrainingType.CARDIO, entity.getSpecialization().getName());
     }
 
     @Test
-    void toResponseMapsEntityAndUser() {
+    void toResponse_shouldMapAllFieldsCorrectly() {
         UserEntity user = new UserEntity("Maria", "Green", "Maria.Green", "secret", false);
-        TrainerEntity entity = new TrainerEntity(user,
-                new TrainingTypeEntity(2, TrainingType.YOGA));
+        TrainerEntity entity = new TrainerEntity(user,new TrainingTypeEntity(2, TrainingType.YOGA));
         entity.setId(17);
 
         Trainer response = mapper.toResponse(entity);
@@ -71,7 +101,6 @@ class TrainerMapperTest {
         assertEquals("Maria", response.firstName());
         assertEquals("Green", response.lastName());
         assertEquals("Maria.Green", response.username());
-        assertFalse(response.active());
         assertEquals(TrainingType.YOGA, response.specialization());
     }
 }

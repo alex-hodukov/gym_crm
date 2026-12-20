@@ -4,7 +4,6 @@ import com.gym.crm.entity.TrainingType;
 
 public record TrainerUpdateRequest(String firstName,
                                    String lastName,
-                                   TrainingType specialization,
-                                   boolean active) {
+                                   TrainingType specialization) {
 }
 

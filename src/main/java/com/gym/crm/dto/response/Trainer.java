@@ -6,7 +6,6 @@ public record Trainer(long id,
                       String firstName,
                       String lastName,
                       String username,
-                      boolean active,
                       TrainingType specialization) {
 }
 

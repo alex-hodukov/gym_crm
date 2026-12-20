@@ -10,10 +10,9 @@ import java.time.LocalDate;
 @Getter
 @Setter
 @NoArgsConstructor
-@EqualsAndHashCode(onlyExplicitlyIncluded = true)
+@EqualsAndHashCode
 public class TrainingEntity {
 
-    @EqualsAndHashCode.Include
     private long id;
     private long traineeId;
     private long trainerId;
