@@ -11,7 +11,9 @@ import lombok.Setter;
 @EqualsAndHashCode
 public class TrainerEntity {
 
+    @EqualsAndHashCode.Exclude
     private long id;
+
     private UserEntity user;
     private TrainingTypeEntity specialization;
 

@@ -1,14 +1,9 @@
 package com.gym.crm.repository;
 
 import com.gym.crm.entity.TrainerEntity;
-import com.gym.crm.entity.TrainingType;
-import com.gym.crm.entity.TrainingTypeEntity;
-import com.gym.crm.entity.UserEntity;
 import com.gym.crm.exception.EntityNotStoredException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.Map;
 import java.util.Optional;
@@ -17,7 +12,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TrainerRepositoryTest {
     private TrainerRepository repository;
@@ -30,27 +24,20 @@ class TrainerRepositoryTest {
     }
 
     @Test
-    void saveAndFind_shouldPersistAndReturnTrainer_whenUsernameDiffersInCase() {
-        TrainerEntity trainer = new TrainerEntity(new UserEntity("Jane", "Doe", "Jane.Doe", "password10", true),
-                new TrainingTypeEntity(1, TrainingType.FITNESS));
-
-        TrainerEntity saved = repository.save(trainer);
-
-        assertEquals(1, saved.getId());
-        assertTrue(repository.findById(1).isPresent());
-        assertTrue(repository.findByUsernameIgnoreCase("jane.doe").isPresent());
-    }
-
-    @Test
-    void restore_shouldPreserveTrainerAndAdvanceIdSequence_whenExistingIdIsProvided() {
+    void save_shouldAssignIdAboveMaximum_whenStorageIsPreloaded() {
         TrainerEntity trainer = new TrainerEntity();
-        trainer.setId(8);
+        trainer.setId(10);
+        TrainerEntity lowerId = new TrainerEntity();
+        lowerId.setId(3);
+        Map<Long, TrainerEntity> storage = new ConcurrentHashMap<>();
+        storage.put(10L, trainer);
+        storage.put(3L, lowerId);
+        repository.setStorage(storage);
 
-        repository.restore(trainer);
         TrainerEntity next = repository.save(new TrainerEntity());
 
-        assertTrue(repository.findById(8).isPresent());
-        assertEquals(9, next.getId());
+        assertSame(trainer, repository.findById(10).orElseThrow());
+        assertEquals(11, next.getId());
     }
 
     @Test
@@ -85,77 +72,14 @@ class TrainerRepositoryTest {
     }
 
     @Test
-    void findByUsernameIgnoreCase_shouldReturnEmpty_whenUsernameDoesNotExist() {
+    void findByUsername_shouldReturnEmpty_whenUsernameDoesNotExist() {
         String missingUsername = "Missing.User";
 
-        Optional<TrainerEntity> result = repository.findByUsernameIgnoreCase(missingUsername);
+        Optional<TrainerEntity> result = repository.findByUsername(missingUsername);
 
         assertEquals(Optional.empty(), result);
     }
 
-    @Test
-    void deleteByUsernameIgnoreCase_shouldRemoveMatchingTrainer_whenUsernameDiffersInCase() {
-        TrainerEntity trainer = new TrainerEntity();
-        trainer.setUser(new UserEntity("Jane", "Doe", "Jane.Doe", "password10", true));
-        repository.save(trainer);
-        TrainerEntity other = new TrainerEntity();
-        other.setUser(new UserEntity("John", "Smith", "John.Smith", "password10", true));
-        repository.save(other);
-
-        repository.deleteByUsernameIgnoreCase("jane.doe");
-
-        assertEquals(Optional.empty(), repository.findById(trainer.getId()));
-        assertSame(other, repository.findById(other.getId()).orElseThrow());
-    }
-
-    @Test
-    void deleteByUsernameIgnoreCase_shouldLeaveStorageUnchanged_whenUsernameDoesNotExist() {
-        TrainerEntity trainer = new TrainerEntity();
-        trainer.setUser(new UserEntity("Jane", "Doe", "Jane.Doe", "password10", true));
-        repository.save(trainer);
-
-        repository.deleteByUsernameIgnoreCase("Missing.User");
-
-        assertSame(trainer, repository.findById(trainer.getId()).orElseThrow());
-    }
-
-    @ParameterizedTest
-    @ValueSource(longs = {0, -1})
-    void restore_shouldThrowEntityNotStoredException_whenIdIsNotPositive(long id) {
-        TrainerEntity trainer = new TrainerEntity();
-        trainer.setId(id);
-
-        assertThrows(EntityNotStoredException.class, () -> repository.restore(trainer));
-
-        assertEquals(Optional.empty(), repository.findById(id));
-    }
-
-    @Test
-    void restore_shouldRejectDuplicateIdAndPreserveOriginal_whenIdAlreadyExists() {
-        TrainerEntity existing = new TrainerEntity();
-        existing.setId(8);
-        repository.restore(existing);
-        TrainerEntity duplicate = new TrainerEntity();
-        duplicate.setId(8);
-
-        assertThrows(EntityNotStoredException.class, () -> repository.restore(duplicate));
-
-        assertSame(existing, repository.findById(8).orElseThrow());
-    }
-
-    @Test
-    void restore_shouldKeepHighestIdForSequence_whenIdsAreRestoredOutOfOrder() {
-        TrainerEntity higherId = new TrainerEntity();
-        higherId.setId(10);
-        repository.restore(higherId);
-        TrainerEntity lowerId = new TrainerEntity();
-        lowerId.setId(3);
-
-        repository.restore(lowerId);
-        TrainerEntity next = repository.save(new TrainerEntity());
-
-        assertEquals(11L, next.getId());
-    }
 
 }
 

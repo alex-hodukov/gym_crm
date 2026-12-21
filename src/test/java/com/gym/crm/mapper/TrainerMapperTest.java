@@ -1,19 +1,13 @@
 package com.gym.crm.mapper;
 
-import com.gym.crm.entity.TrainingType;
-import com.gym.crm.entity.TrainingTypeEntity;
 import com.gym.crm.dto.request.TrainerCreateRequest;
 import com.gym.crm.dto.request.TrainerUpdateRequest;
 import com.gym.crm.dto.response.Trainer;
 import com.gym.crm.entity.TrainerEntity;
+import com.gym.crm.entity.TrainingType;
+import com.gym.crm.entity.TrainingTypeEntity;
 import com.gym.crm.entity.UserEntity;
-import com.gym.crm.service.TrainingTypeService;
-
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -23,21 +17,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TrainerMapperTest {
 
-    private TrainerMapper mapper;
-
-    @BeforeEach
-    void setUp() {
-        Map<Long, TrainingTypeEntity> trainingTypes = new ConcurrentHashMap<>();
-        for (TrainingType type : TrainingType.values()) {
-            long id = type.ordinal() + 1L;
-            trainingTypes.put(id, new TrainingTypeEntity(id, type));
-        }
-        mapper = new TrainerMapper();
-        mapper.setTrainingTypeService(new TrainingTypeService(trainingTypes));
-    }
+    private final TrainerMapper mapper = new TrainerMapper();
 
     @Test
-    void toEntity_shouldMapAllFieldsCorrectly() {
+    void toEntity_shouldMapAllFields_whenRequestAndUserAreValid() {
         UserEntity user = new UserEntity("Alex", "Brown", "Alex.Brown", "password", true);
         user.setId(9);
         TrainerCreateRequest request = new TrainerCreateRequest("Alex", "Brown", TrainingType.FITNESS);
@@ -57,10 +40,10 @@ class TrainerMapperTest {
     }
 
     @Test
-    void updateEntity_shouldReturnNewInstanceAndNotMutateOriginal() {
+    void updateEntity_shouldReturnNewInstanceWithoutMutatingOriginal_whenRequestIsValid() {
         UserEntity existingUser = new UserEntity("Old", "Name", "Alex.Brown", "password", false);
         existingUser.setId(8);
-        TrainerEntity entity = new TrainerEntity(existingUser, new TrainingTypeEntity(5, TrainingType.CARDIO));
+        TrainerEntity entity = new TrainerEntity(existingUser, new TrainingTypeEntity(TrainingType.CARDIO));
         entity.setId(17);
         TrainerUpdateRequest request = new TrainerUpdateRequest("Alex", "Brown", TrainingType.STRENGTH);
 
@@ -90,9 +73,9 @@ class TrainerMapperTest {
     }
 
     @Test
-    void toResponse_shouldMapAllFieldsCorrectly() {
+    void toResponse_shouldMapAllFields_whenTrainerIsValid() {
         UserEntity user = new UserEntity("Maria", "Green", "Maria.Green", "secret", false);
-        TrainerEntity entity = new TrainerEntity(user,new TrainingTypeEntity(2, TrainingType.YOGA));
+        TrainerEntity entity = new TrainerEntity(user, new TrainingTypeEntity(TrainingType.YOGA));
         entity.setId(17);
 
         Trainer response = mapper.toResponse(entity);

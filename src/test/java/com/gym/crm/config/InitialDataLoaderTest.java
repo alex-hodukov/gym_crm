@@ -4,40 +4,23 @@ import com.gym.crm.entity.TraineeEntity;
 import com.gym.crm.entity.TrainerEntity;
 import com.gym.crm.entity.TrainingEntity;
 import com.gym.crm.entity.TrainingType;
-import com.gym.crm.entity.TrainingTypeEntity;
 import com.gym.crm.exception.InvalidInitializationDataException;
-import com.gym.crm.repository.TraineeRepository;
-import com.gym.crm.repository.TrainerRepository;
-import com.gym.crm.repository.TrainingRepository;
-import com.gym.crm.service.TrainingTypeService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.ObjectProvider;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.Resource;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
 
-@ExtendWith(MockitoExtension.class)
 class InitialDataLoaderTest {
     private static final String INITIAL_DATA = """
             {
@@ -61,60 +44,21 @@ class InitialDataLoaderTest {
             }
             """;
 
-    @Mock
-    private ObjectProvider<TrainingTypeService> typeServiceProvider;
-    @Mock
-    private TrainingTypeService typeService;
-    @Mock
-    private TraineeRepository traineeRepository;
-    @Mock
-    private TrainerRepository trainerRepository;
-    @Mock
-    private TrainingRepository trainingRepository;
-
     private InitialDataLoader loader;
 
     @BeforeEach
     void setUp() {
-        loader = new InitialDataLoader(jsonResource(INITIAL_DATA), typeServiceProvider);
+        loader = new InitialDataLoader(new ByteArrayResource(INITIAL_DATA.getBytes(StandardCharsets.UTF_8)));
     }
 
     @Test
-    void whenTrainingTypeStorageIsInitialized_allEnumValuesAreStoredWithSequentialIds() {
-        Map<Long, TrainingTypeEntity> storage = new ConcurrentHashMap<>();
+    void shouldStoreTrainee_whenTraineeStorageBeanIsProcessed() {
+        Map<Long, TraineeEntity> storage = new ConcurrentHashMap<>();
 
-        Object result = loader.postProcessAfterInitialization(storage, "trainingTypeStorage");
+        Object result = loader.postProcessBeforeInitialization(storage, "traineeStorage");
 
         assertSame(storage, result);
-
-        TrainingType[] types = TrainingType.values();
-        assertEquals(types.length, storage.size());
-
-        for (int i = 0; i < types.length; i++) {
-            long id = i + 1L;
-            assertEquals(id, storage.get(id).getId());
-            assertEquals(types[i], storage.get(id).getName());
-        }
-
-        verifyNoInteractions(
-                typeServiceProvider,
-                typeService,
-                traineeRepository,
-                trainerRepository,
-                trainingRepository
-        );
-    }
-
-    @Test
-    void whenTraineeRepositoryIsInitialized_jsonTraineeIsRestored() {
-        Object result = loader.postProcessAfterInitialization(traineeRepository, "traineeRepository");
-
-        ArgumentCaptor<TraineeEntity> trainee = ArgumentCaptor.forClass(TraineeEntity.class);
-        verify(traineeRepository).restore(trainee.capture());
-        verifyNoMoreInteractions(traineeRepository);
-        assertSame(traineeRepository, result);
-
-        TraineeEntity restoredTrainee = trainee.getValue();
+        TraineeEntity restoredTrainee = storage.get(10L);
         assertEquals(10L, restoredTrainee.getId());
         assertEquals(1L, restoredTrainee.getUser().getId());
         assertEquals("John", restoredTrainee.getUser().getFirstName());
@@ -125,29 +69,16 @@ class InitialDataLoaderTest {
         assertEquals(LocalDate.of(1995, 3, 12), restoredTrainee.getDateOfBirth());
         assertEquals("Main Street", restoredTrainee.getAddress());
 
-        verifyNoInteractions(
-                typeServiceProvider,
-                typeService,
-                trainerRepository,
-                trainingRepository
-        );
     }
 
     @Test
-    void whenTrainerRepositoryIsInitialized_trainerIsRestoredWithResolvedSpecialization() {
-        TrainingTypeEntity fitness = new TrainingTypeEntity(7L, TrainingType.FITNESS);
-        when(typeServiceProvider.getObject()).thenReturn(typeService);
-        when(typeService.resolve(TrainingType.FITNESS)).thenReturn(fitness);
+    void shouldStoreTrainerWithSpecialization_whenTrainerStorageBeanIsProcessed() {
+        Map<Long, TrainerEntity> storage = new ConcurrentHashMap<>();
 
-        Object result = loader.postProcessAfterInitialization(trainerRepository, "trainerRepository");
+        Object result = loader.postProcessBeforeInitialization(storage, "trainerStorage");
 
-        ArgumentCaptor<TrainerEntity> trainer = ArgumentCaptor.forClass(TrainerEntity.class);
-        verify(trainerRepository).restore(trainer.capture());
-        verifyNoMoreInteractions(trainerRepository);
-        verify(typeService).resolve(TrainingType.FITNESS);
-        assertSame(trainerRepository, result);
-
-        TrainerEntity restoredTrainer = trainer.getValue();
+        assertSame(storage, result);
+        TrainerEntity restoredTrainer = storage.get(20L);
         assertEquals(20L, restoredTrainer.getId());
         assertEquals(2L, restoredTrainer.getUser().getId());
         assertEquals("Jane", restoredTrainer.getUser().getFirstName());
@@ -155,40 +86,96 @@ class InitialDataLoaderTest {
         assertEquals("Jane.Doe", restoredTrainer.getUser().getUsername());
         assertEquals("password", restoredTrainer.getUser().getPassword());
         assertTrue(restoredTrainer.getUser().isActive());
-        assertSame(fitness, restoredTrainer.getSpecialization());
-        assertEquals(7L, restoredTrainer.getSpecialization().getId());
+        assertEquals(1L, restoredTrainer.getSpecialization().getId());
         assertEquals(TrainingType.FITNESS, restoredTrainer.getSpecialization().getName());
 
-        verifyNoInteractions(traineeRepository, trainingRepository);
     }
 
     @Test
-    void whenTrainingRepositoryIsInitialized_trainingIsRestoredWithResolvedType() {
-        TrainingTypeEntity fitness = new TrainingTypeEntity(7L, TrainingType.FITNESS);
-        when(typeServiceProvider.getObject()).thenReturn(typeService);
-        when(typeService.resolve(TrainingType.FITNESS)).thenReturn(fitness);
+    void shouldStoreTrainingWithType_whenTrainingStorageBeanIsProcessed() {
+        Map<Long, TrainingEntity> storage = new ConcurrentHashMap<>();
 
-        Object result = loader.postProcessAfterInitialization(trainingRepository, "trainingRepository");
+        Object result = loader.postProcessBeforeInitialization(storage, "trainingStorage");
 
-        ArgumentCaptor<TrainingEntity> training = ArgumentCaptor.forClass(TrainingEntity.class);
-        verify(trainingRepository).restore(training.capture());
-        verifyNoMoreInteractions(trainingRepository);
-        verify(typeService).resolve(TrainingType.FITNESS);
-        assertSame(trainingRepository, result);
-        assertEquals(30L, training.getValue().getId());
-        assertEquals(10L, training.getValue().getTraineeId());
-        assertEquals(20L, training.getValue().getTrainerId());
-        assertEquals("Morning Fitness", training.getValue().getName());
-        assertSame(fitness, training.getValue().getTrainingType());
-        assertEquals(7L, training.getValue().getTrainingType().getId());
-        assertEquals(TrainingType.FITNESS, training.getValue().getTrainingType().getName());
-        assertEquals(LocalDate.of(2026, 12, 1), training.getValue().getTrainingDate());
-        assertEquals(60, training.getValue().getDurationMinutes());
-
-        verifyNoInteractions(traineeRepository, trainerRepository);
+        assertSame(storage, result);
+        TrainingEntity training = storage.get(30L);
+        assertEquals(30L, training.getId());
+        assertEquals(10L, training.getTraineeId());
+        assertEquals(20L, training.getTrainerId());
+        assertEquals("Morning Fitness", training.getName());
+        assertEquals(1L, training.getTrainingType().getId());
+        assertEquals(TrainingType.FITNESS, training.getTrainingType().getName());
+        assertEquals(LocalDate.of(2026, 12, 1), training.getTrainingDate());
+        assertEquals(60, training.getDurationMinutes());
     }
 
-    private static ByteArrayResource jsonResource(String json) {
-        return new ByteArrayResource(json.getBytes(StandardCharsets.UTF_8));
+    @ParameterizedTest
+    @ValueSource(strings = {"trainees", "trainers", "trainings"})
+    void shouldRejectData_whenIdIsNonPositive(String type) {
+        InitialDataLoader invalidLoader = getLoaderByType(type, 0);
+
+        assertThrows(InvalidInitializationDataException.class, () -> processStorage(invalidLoader, type));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"trainees", "trainers", "trainings"})
+    void shouldRejectData_whenIdIsAlreadyStored(String type) {
+        InitialDataLoader duplicateLoader = getLoaderByType(type, 1);
+        Map<Long, Object> storage = new ConcurrentHashMap<>();
+        duplicateLoader.postProcessBeforeInitialization(storage, getBeanName(type));
+
+        assertThrows(InvalidInitializationDataException.class,
+                () -> duplicateLoader.postProcessBeforeInitialization(storage, getBeanName(type)));
+    }
+
+    @Test
+    void shouldLeaveMapUnchanged_whenBeanIsUnrelatedStorage() {
+        Map<Long, String> storage = new ConcurrentHashMap<>();
+        storage.put(1L, "existing");
+
+        Object result = loader.postProcessBeforeInitialization(storage, "otherStorage");
+
+        assertSame(storage, result);
+        assertEquals(Map.of(1L, "existing"), storage);
+    }
+
+    @Test
+    void shouldRejectDuplicate_whenStorageAlreadyContainsId() {
+        TraineeEntity existing = new TraineeEntity();
+        Map<Long, TraineeEntity> storage = new ConcurrentHashMap<>();
+        storage.put(10L, existing);
+
+        assertThrows(InvalidInitializationDataException.class,
+                () -> loader.postProcessBeforeInitialization(storage, "traineeStorage"));
+
+        assertSame(existing, storage.get(10L));
+    }
+
+    private static InitialDataLoader getLoaderByType(String type, long id) {
+        String typeField = switch (type) {
+            case "trainees" -> "";
+            case "trainers" -> ",\"specialization\":\"FITNESS\"";
+            case "trainings" -> ",\"trainingType\":\"FITNESS\"";
+            default -> throw new IllegalArgumentException(type);
+        };
+
+        String entry = "{\"id\":" + id + typeField + "}";
+        String json = "{\"trainees\":[], \"trainers\":[], \"trainings\":[]}".replace(
+                "\"" + type + "\":[]", "\"" + type + "\":[" + entry + "]");
+
+        return new InitialDataLoader(new ByteArrayResource(json.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static String getBeanName(String type) {
+        return switch (type) {
+            case "trainees" -> "traineeStorage";
+            case "trainers" -> "trainerStorage";
+            case "trainings" -> "trainingStorage";
+            default -> throw new IllegalArgumentException(type);
+        };
+    }
+
+    private static void processStorage(InitialDataLoader loader, String type) {
+        loader.postProcessBeforeInitialization(new ConcurrentHashMap<>(), getBeanName(type));
     }
 }

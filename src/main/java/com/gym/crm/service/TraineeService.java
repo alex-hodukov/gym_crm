@@ -9,7 +9,6 @@ import com.gym.crm.entity.UserEntity;
 import com.gym.crm.exception.TraineeNotFoundException;
 import com.gym.crm.mapper.TraineeMapper;
 import com.gym.crm.repository.TraineeRepository;
-import com.gym.crm.repository.TrainingRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,15 +19,11 @@ public class TraineeService {
     private static final Logger log = LoggerFactory.getLogger(TraineeService.class);
 
     private TraineeRepository traineeRepository;
-    private TrainingRepository trainingRepository;
     private CredentialService credentialService;
     private TraineeMapper traineeMapper;
 
     @Autowired
     public void setTraineeRepository(TraineeRepository traineeRepository) { this.traineeRepository = traineeRepository; }
-
-    @Autowired
-    public void setTrainingRepository(TrainingRepository trainingRepository) { this.trainingRepository = trainingRepository; }
 
     @Autowired
     public void setCredentialService(CredentialService credentialService) { this.credentialService = credentialService; }
@@ -60,16 +55,15 @@ public class TraineeService {
     }
 
     public void deleteProfile(String username) {
-        TraineeEntity trainee = traineeRepository.findByUsernameIgnoreCase(username)
+        traineeRepository.findByUsername(username)
                 .orElseThrow(() -> new TraineeNotFoundException(username));
 
-        trainingRepository.deleteByTraineeId(trainee.getId());
-        traineeRepository.deleteByUsernameIgnoreCase(username);
+        traineeRepository.deleteByUsername(username);
         log.info("Deleted trainee profile username={}", username);
     }
 
     public Trainee selectProfile(String username) {
-        return traineeRepository.findByUsernameIgnoreCase(username)
+        return traineeRepository.findByUsername(username)
                 .map(traineeMapper::toResponse)
                 .orElseThrow(() -> new TraineeNotFoundException(username));
     }

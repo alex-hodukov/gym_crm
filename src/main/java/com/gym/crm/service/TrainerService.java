@@ -55,7 +55,7 @@ public class TrainerService {
     }
 
     public Trainer selectProfile(String username) {
-        return trainerRepository.findByUsernameIgnoreCase(username)
+        return trainerRepository.findByUsername(username)
                 .map(trainerMapper::toResponse)
                 .orElseThrow(() -> new TrainerNotFoundException(username));
     }

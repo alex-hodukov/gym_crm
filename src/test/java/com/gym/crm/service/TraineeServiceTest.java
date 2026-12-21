@@ -119,30 +119,25 @@ class TraineeServiceTest {
     }
 
     @Test
-    void deleteProfile_shouldDeleteTraineeAndLinkedTrainings_whenTraineeExists() {
-        TraineeEntity trainee = new TraineeEntity(new UserEntity("John", "Smith", "John.Smith", "password", true),
-                LocalDate.of(1995, 3, 12), "Address");
-        trainee.setId(3);
+    void deleteProfile_shouldDeleteTrainee_whenUsernameExists() {
+        String username = "John.Smith";
+        when(traineeRepository.findByUsername(username)).thenReturn(Optional.of(new TraineeEntity()));
 
-        when(traineeRepository.findByUsernameIgnoreCase("John.Smith"))
-                .thenReturn(Optional.of(trainee));
+        service.deleteProfile(username);
 
-        service.deleteProfile("John.Smith");
-
-        verify(traineeRepository).findByUsernameIgnoreCase("John.Smith");
-        verify(trainingRepository).deleteByTraineeId(3);
-        verify(traineeRepository).deleteByUsernameIgnoreCase("John.Smith");
-        verifyNoMoreInteractions(traineeRepository, trainingRepository);
-        verifyNoInteractions(credentialService, traineeMapper);
+        verify(traineeRepository).findByUsername(username);
+        verify(traineeRepository).deleteByUsername(username);
+        verifyNoMoreInteractions(traineeRepository);
+        verifyNoInteractions(trainingRepository, credentialService, traineeMapper);
     }
 
     @Test
     void deleteProfile_shouldThrowTraineeNotFoundException_whenTraineeDoesNotExist() {
-        when(traineeRepository.findByUsernameIgnoreCase("Missing.User")).thenReturn(Optional.empty());
+        when(traineeRepository.findByUsername("Missing.User")).thenReturn(Optional.empty());
 
         assertThrows(TraineeNotFoundException.class, () -> service.deleteProfile("Missing.User"));
 
-        verify(traineeRepository).findByUsernameIgnoreCase("Missing.User");
+        verify(traineeRepository).findByUsername("Missing.User");
         verifyNoMoreInteractions(traineeRepository);
         verifyNoInteractions(trainingRepository, credentialService, traineeMapper);
     }
@@ -153,14 +148,14 @@ class TraineeServiceTest {
         Trainee response = new Trainee(5, "John", "Smith", "John.Smith",
                 LocalDate.of(1995, 3, 12), "Address");
 
-        when(traineeRepository.findByUsernameIgnoreCase("John.Smith"))
+        when(traineeRepository.findByUsername("John.Smith"))
                 .thenReturn(Optional.of(trainee));
         when(traineeMapper.toResponse(trainee))
                 .thenReturn(response);
 
         assertEquals(response, service.selectProfile("John.Smith"));
 
-        verify(traineeRepository).findByUsernameIgnoreCase("John.Smith");
+        verify(traineeRepository).findByUsername("John.Smith");
         verify(traineeMapper).toResponse(trainee);
         verifyNoMoreInteractions(traineeRepository, traineeMapper);
         verifyNoInteractions(trainingRepository, credentialService);

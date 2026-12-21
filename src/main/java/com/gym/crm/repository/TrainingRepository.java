@@ -17,6 +17,7 @@ public class TrainingRepository {
     @Autowired
     public void setStorage(Map<Long, TrainingEntity> trainingStorage) {
         this.storage = trainingStorage;
+        idSequence.set(trainingStorage.keySet().stream().mapToLong(Long::longValue).max().orElse(0));
     }
 
     public TrainingEntity save(TrainingEntity training) {
@@ -34,14 +35,4 @@ public class TrainingRepository {
         return Optional.ofNullable(storage.get(id));
     }
 
-    public void restore(TrainingEntity training) {
-        if (training.getId() <= 0 || storage.putIfAbsent(training.getId(), training) != null) {
-            throw new EntityNotStoredException("Training", training.getId());
-        }
-        idSequence.accumulateAndGet(training.getId(), Math::max);
-    }
-
-    public void deleteByTraineeId(long traineeId) {
-        storage.entrySet().removeIf(entry -> entry.getValue().getTraineeId() == traineeId);
-    }
 }

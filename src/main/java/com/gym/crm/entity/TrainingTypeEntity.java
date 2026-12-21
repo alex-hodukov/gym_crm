@@ -1,18 +1,20 @@
 package com.gym.crm.entity;
 
-import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Getter
-@Setter
-@AllArgsConstructor
 @EqualsAndHashCode
 public class TrainingTypeEntity {
 
-    private long id;
-    private TrainingType name;
+    @EqualsAndHashCode.Exclude
+    final private long id;
+    final private TrainingType name;
+
+    public TrainingTypeEntity(TrainingType trainingType) {
+        this.id = trainingType.ordinal() + 1L;
+        this.name = trainingType;
+    }
+
 }
 

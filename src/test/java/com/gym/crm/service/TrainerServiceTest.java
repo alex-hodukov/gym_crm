@@ -72,11 +72,11 @@ class TrainerServiceTest {
     void updateProfile_shouldSaveMappedEntityAndReturnUpdatedProfile_whenTrainerExists() {
         TrainerUpdateRequest request = new TrainerUpdateRequest("Jane", "Doe", TrainingType.YOGA);
         UserEntity user = new UserEntity("Old", "Name", "Jane.Doe", "password10", false);
-        TrainerEntity existing = new TrainerEntity(user, new TrainingTypeEntity(1, TrainingType.FITNESS));
+        TrainerEntity existing = new TrainerEntity(user, new TrainingTypeEntity(TrainingType.FITNESS));
         existing.setId(2);
 
         UserEntity updatedUserEntity = new UserEntity(8, "Jane", "Doe", "Jane.Doe", "password10", false);
-        TrainerEntity mappedUpdated = new TrainerEntity(updatedUserEntity, new TrainingTypeEntity(2, TrainingType.YOGA));
+        TrainerEntity mappedUpdated = new TrainerEntity(updatedUserEntity, new TrainingTypeEntity(TrainingType.YOGA));
         mappedUpdated.setId(2);
         Trainer response = new Trainer(2, "Jane", "Doe", "Jane.Doe", TrainingType.YOGA);
 
@@ -118,12 +118,12 @@ class TrainerServiceTest {
         TrainerEntity trainer = new TrainerEntity();
         Trainer response = new Trainer(5, "Jane", "Doe", "Jane.Doe",TrainingType.FITNESS);
 
-        when(trainerRepository.findByUsernameIgnoreCase("Jane.Doe")).thenReturn(Optional.of(trainer));
+        when(trainerRepository.findByUsername("Jane.Doe")).thenReturn(Optional.of(trainer));
         when(trainerMapper.toResponse(trainer)).thenReturn(response);
 
         assertEquals(response, service.selectProfile("Jane.Doe"));
 
-        verify(trainerRepository).findByUsernameIgnoreCase("Jane.Doe");
+        verify(trainerRepository).findByUsername("Jane.Doe");
         verify(trainerMapper).toResponse(trainer);
 
         verifyNoMoreInteractions(trainerRepository, trainerMapper);

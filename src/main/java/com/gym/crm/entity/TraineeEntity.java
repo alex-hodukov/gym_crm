@@ -13,7 +13,9 @@ import java.time.LocalDate;
 @EqualsAndHashCode
 public class TraineeEntity {
 
+    @EqualsAndHashCode.Exclude
     private long id;
+
     private UserEntity user;
     private LocalDate dateOfBirth;
     private String address;

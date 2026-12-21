@@ -10,13 +10,16 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@EqualsAndHashCode
+@EqualsAndHashCode(onlyExplicitlyIncluded = true)
 public class UserEntity {
 
     private long id;
     private String firstName;
     private String lastName;
+
+    @EqualsAndHashCode.Include
     private String username;
+    
     private String password;
     private boolean active;
 

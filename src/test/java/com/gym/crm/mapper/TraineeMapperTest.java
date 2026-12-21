@@ -26,7 +26,7 @@ class TraineeMapperTest {
     }
 
     @Test
-    void toEntity_shouldMapAllFieldsCorrectly() {
+    void toEntity_shouldMapAllFields() {
         LocalDate dateOfBirth = LocalDate.of(2000, 5, 10);
         UserEntity user = new UserEntity("John", "Smith", "John.Smith", "password", true);
         user.setId(9);
@@ -82,7 +82,7 @@ class TraineeMapperTest {
     }
 
     @Test
-    void toResponse_shouldMapAllFieldsCorrectly() {
+    void toResponse_shouldMapAllFields() {
         UserEntity user = new UserEntity("Jane", "Doe", "Jane.Doe", "secret", false);
         LocalDate dateOfBirth = LocalDate.of(1995, 3, 15);
         TraineeEntity entity = new TraineeEntity(user, dateOfBirth, "Paris");

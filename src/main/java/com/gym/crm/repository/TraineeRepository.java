@@ -17,6 +17,7 @@ public class TraineeRepository {
     @Autowired
     public void setStorage(Map<Long, TraineeEntity> traineeStorage) {
         this.storage = traineeStorage;
+        idSequence.set(traineeStorage.keySet().stream().mapToLong(Long::longValue).max().orElse(0));
     }
 
     public TraineeEntity  save(TraineeEntity trainee) {
@@ -34,21 +35,14 @@ public class TraineeRepository {
         return Optional.ofNullable(storage.get(id));
     }
 
-    public Optional<TraineeEntity> findByUsernameIgnoreCase(String username) {
+    public Optional<TraineeEntity> findByUsername(String username) {
         return storage.values().stream()
-                .filter(trainee -> trainee.getUser().getUsername().equalsIgnoreCase(username))
+                .filter(trainee -> trainee.getUser().getUsername().equals(username))
                 .findFirst();
     }
 
-    public void deleteByUsernameIgnoreCase(String username) {
-        storage.entrySet().removeIf(entry -> entry.getValue().getUser().getUsername().equalsIgnoreCase(username));
-    }
-
-    public void restore(TraineeEntity trainee) {
-        if (trainee.getId() <= 0 || storage.putIfAbsent(trainee.getId(), trainee) != null) {
-            throw new EntityNotStoredException("Trainee", trainee.getId());
-        }
-        idSequence.accumulateAndGet(trainee.getId(), Math::max);
+    public void deleteByUsername(String username) {
+        storage.entrySet().removeIf(entry -> entry.getValue().getUser().getUsername().equals(username));
     }
 
 }

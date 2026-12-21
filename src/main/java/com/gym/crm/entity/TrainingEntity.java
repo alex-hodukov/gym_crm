@@ -13,9 +13,15 @@ import java.time.LocalDate;
 @EqualsAndHashCode
 public class TrainingEntity {
 
+    @EqualsAndHashCode.Exclude
     private long id;
+
+    @EqualsAndHashCode.Exclude
     private long traineeId;
+
+    @EqualsAndHashCode.Exclude
     private long trainerId;
+
     private String name;
     private TrainingTypeEntity trainingType;
     private LocalDate trainingDate;

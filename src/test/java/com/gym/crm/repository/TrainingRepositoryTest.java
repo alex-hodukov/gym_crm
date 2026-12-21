@@ -6,8 +6,6 @@ import com.gym.crm.entity.TrainingTypeEntity;
 import com.gym.crm.exception.EntityNotStoredException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDate;
 import java.util.Map;
@@ -30,7 +28,7 @@ class TrainingRepositoryTest {
 
     @Test
     void save_shouldAssignIdAndPersistTraining_whenTrainingIsNew() {
-        TrainingEntity training = new TrainingEntity(1, 2, "Morning Fitness",new TrainingTypeEntity(1, TrainingType.FITNESS),
+        TrainingEntity training = new TrainingEntity(1, 2, "Morning Fitness", new TrainingTypeEntity(TrainingType.FITNESS),
                 LocalDate.of(2026, 12, 11), 60);
 
         TrainingEntity saved = repository.save(training);
@@ -40,41 +38,16 @@ class TrainingRepositoryTest {
     }
 
     @Test
-    void deleteByTraineeId_shouldRemoveOnlyMatchingTrainings_whenTraineeHasTrainings() {
-        TrainingEntity first = new TrainingEntity(3, 4, "Yoga", new TrainingTypeEntity(2, TrainingType.YOGA),
-                LocalDate.of(2026, 12, 12), 45);
-        TrainingEntity second = new TrainingEntity();
-        second.setTraineeId(3);
-        TrainingEntity other = new TrainingEntity();
-        other.setTraineeId(5);
-        repository.save(first);
-        repository.save(second);
-        repository.save(other);
-
-        repository.deleteByTraineeId(3);
-
-        assertEquals(Optional.empty(), repository.findById(first.getId()));
-        assertEquals(Optional.empty(), repository.findById(second.getId()));
-        assertSame(other, repository.findById(other.getId()).orElseThrow());
-    }
-
-    @Test
-    void deleteByTraineeId_shouldLeaveStorageUnchanged_whenTraineeHasNoTrainings() {
-        TrainingEntity training = new TrainingEntity();
-        training.setTraineeId(3);
-        repository.save(training);
-
-        repository.deleteByTraineeId(99);
-
-        assertSame(training, repository.findById(training.getId()).orElseThrow());
-    }
-
-    @Test
-    void restore_shouldPreserveTrainingAndAdvanceIdSequence_whenExistingIdIsProvided() {
+    void save_shouldAssignIdAboveMaximum_whenStorageIsPreloaded() {
         TrainingEntity training = new TrainingEntity();
         training.setId(10);
+        TrainingEntity lowerId = new TrainingEntity();
+        lowerId.setId(3);
+        Map<Long, TrainingEntity> storage = new ConcurrentHashMap<>();
+        storage.put(10L, training);
+        storage.put(3L, lowerId);
+        repository.setStorage(storage);
 
-        repository.restore(training);
         TrainingEntity next = repository.save(new TrainingEntity());
 
         assertSame(training, repository.findById(10).orElseThrow());
@@ -112,43 +85,5 @@ class TrainingRepositoryTest {
         assertEquals(Optional.empty(), result);
     }
 
-    @ParameterizedTest
-    @ValueSource(longs = {0, -1})
-    void restore_shouldThrowEntityNotStoredException_whenIdIsNotPositive(long id) {
-        TrainingEntity training = new TrainingEntity();
-        training.setId(id);
-
-        assertThrows(EntityNotStoredException.class, () -> repository.restore(training));
-
-        assertEquals(Optional.empty(), repository.findById(id));
-    }
-
-    @Test
-    void restore_shouldRejectDuplicateIdAndPreserveOriginal_whenIdAlreadyExists() {
-        TrainingEntity existing = new TrainingEntity();
-        existing.setId(10);
-        repository.restore(existing);
-
-        TrainingEntity duplicate = new TrainingEntity();
-        duplicate.setId(10);
-
-        assertThrows(EntityNotStoredException.class, () -> repository.restore(duplicate));
-
-        assertSame(existing, repository.findById(10).orElseThrow());
-    }
-
-    @Test
-    void restore_shouldKeepHighestIdForSequence_whenIdsAreRestoredOutOfOrder() {
-        TrainingEntity higherId = new TrainingEntity();
-        higherId.setId(10);
-        repository.restore(higherId);
-        TrainingEntity lowerId = new TrainingEntity();
-        lowerId.setId(3);
-
-        repository.restore(lowerId);
-        TrainingEntity next = repository.save(new TrainingEntity());
-
-        assertEquals(11L, next.getId());
-    }
 }
 
