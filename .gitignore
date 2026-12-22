@@ -1,0 +1,12 @@
+# IntelliJ IDEA
+.idea/
+
+# Output files
+/target
+/data/
+
+# Task documentation
+/docs
+
+#Instructions
+.github/
